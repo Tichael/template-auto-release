@@ -1,0 +1,29 @@
+name: PR Lint
+
+# Validates that the pull request title follows the Conventional Commits spec,
+# so semantic-release can derive the correct version bump from it when the PR is
+# squash-merged into main.
+#
+# pull_request (not pull_request_target): validating the title needs no write
+# access, and GitHub blocks pull_request_target by default in public repos.
+
+on:
+  pull_request:
+    types:
+      - opened
+      - edited
+      - synchronize
+      - reopened
+
+permissions:
+  pull-requests: read
+
+jobs:
+  pr-lint:
+    name: Validate PR title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR title
+        uses: amannn/action-semantic-pull-request@v6.1.5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

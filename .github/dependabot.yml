@@ -1,0 +1,60 @@
+# Dependabot version updates.
+#
+# This template only contains GitHub Actions, so that is the only active
+# ecosystem below. The commented blocks show how to keep the dependencies of
+# other project types current once you adapt the template. Security updates are
+# not bound by the schedule; they open as soon as an advisory is published.
+#
+# The commit-message prefix keeps Dependabot's pull request titles in the
+# conventional-commit format that the PR title check requires.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # --- Rust (Cargo.toml / Cargo.lock) ---
+  # - package-ecosystem: cargo
+  #   directory: /
+  #   schedule:
+  #     interval: monthly
+  #   commit-message:
+  #     prefix: chore
+  #     include: scope
+  #   groups:
+  #     minor-and-patch:
+  #       update-types: ["minor", "patch"]
+
+  # --- Flutter / Dart (pubspec.yaml) ---
+  # - package-ecosystem: pub
+  #   directory: /
+  #   schedule:
+  #     interval: monthly
+  #   commit-message:
+  #     prefix: chore
+  #     include: scope
+
+  # --- Docker (Dockerfile base images) ---
+  # - package-ecosystem: docker
+  #   directory: /
+  #   schedule:
+  #     interval: monthly
+  #   commit-message:
+  #     prefix: chore
+  #     include: scope
+
+  # --- Gradle (android/) ---
+  # - package-ecosystem: gradle
+  #   directory: /android
+  #   schedule:
+  #     interval: monthly
+  #   commit-message:
+  #     prefix: chore
+  #     include: scope
