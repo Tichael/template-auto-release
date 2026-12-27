@@ -1,0 +1,110 @@
+name: Release
+
+# Cuts a semver release on every push to main:
+#   1. semantic-release reads the conventional commits since the last v* tag.
+#   2. It computes the next version (feat -> minor, fix/perf -> patch,
+#      BREAKING CHANGE or "!" -> major).
+#   3. It pushes a v<version> tag and publishes a GitHub release.
+#
+# Nothing here pushes a commit to main, so the branch's "require signed
+# commits" rule is never involved. The tag ruleset for refs/tags/v* must NOT
+# require signed tags or restrict tag creation, or the unsigned tag this
+# workflow pushes with the default GITHUB_TOKEN will be rejected.
+#
+# This template repo never publishes a release: on pushes to its main, the
+# release step runs semantic-release in dry-run mode (it computes the version
+# and notes but doesn't tag or publish), so the template validates itself
+# without cutting releases. The dry-run is keyed to the repository name, so
+# repos created from this template release normally.
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write       # push the release tag and create the GitHub release
+  issues: write         # let @semantic-release/github annotate the release
+  pull-requests: write  # let @semantic-release/github comment on related PRs
+
+jobs:
+  release:
+    name: Semantic Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0  # full history + tags, required by semantic-release
+
+      # --------------------------------------------------------------------
+      # Build examples
+      #
+      # Uncomment ONE block below and adapt it for your project. To attach the
+      # built files to the GitHub release, list them under the "assets" option
+      # of the @semantic-release/github plugin in .releaserc.yml, or build from
+      # an @semantic-release/exec "prepareCmd" (see the README for an example).
+      # --------------------------------------------------------------------
+
+      # --- Docker image (pushed to GitHub Container Registry) ---
+      # - name: Set up QEMU
+      #   uses: docker/setup-qemu-action@v4.4.0
+      # - name: Set up Docker Buildx
+      #   uses: docker/setup-buildx-action@v4.4.1
+      # - name: Log in to GitHub Container Registry
+      #   uses: docker/login-action@v4.8.0
+      #   with:
+      #     registry: ghcr.io
+      #     username: ${{ github.actor }}
+      #     password: ${{ secrets.GITHUB_TOKEN }}
+      # - name: Docker metadata
+      #   id: meta
+      #   uses: docker/metadata-action@v6.2.0
+      #   with:
+      #     images: ghcr.io/${{ github.repository }}
+      #     tags: |
+      #       type=raw,value=latest
+      #       type=sha
+      # - name: Build and push image
+      #   uses: docker/build-push-action@v7.4.0
+      #   with:
+      #     context: .
+      #     platforms: linux/amd64,linux/arm64
+      #     push: true
+      #     tags: ${{ steps.meta.outputs.tags }}
+      #     labels: ${{ steps.meta.outputs.labels }}
+
+      # --- Rust ---
+      # - name: Install Rust toolchain
+      #   uses: dtolnay/rust-toolchain@stable
+      # - name: Cache cargo
+      #   uses: Swatinem/rust-cache@v2.9.3
+      # - name: Build
+      #   run: cargo build --release
+      # - name: Test
+      #   run: cargo test
+
+      # --- Flutter (Android) ---
+      # - name: Set up Java
+      #   uses: actions/setup-java@v6.3.0
+      #   with:
+      #     distribution: temurin
+      #     java-version: "21"
+      # - name: Set up Flutter
+      #   uses: subosito/flutter-action@v2.24.0
+      #   with:
+      #     flutter-version: "3.50.4"  # pin to the version your project uses
+      #     cache: true
+      # - name: Install dependencies
+      #   run: flutter pub get
+      # - name: Build release APK
+      #   run: flutter build apk --release
+
+      - name: Semantic Release
+        uses: cycjimmy/semantic-release-action@v8.1.4
+        with:
+          # Dry-run on this template repo (never publish); a real release
+          # everywhere else. The action matches the literal strings 'true'/'false'.
+          dry_run: ${{ github.repository == 'Tichael/template-auto-release' && 'true' || 'false' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
