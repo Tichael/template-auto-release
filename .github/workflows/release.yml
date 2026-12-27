@@ -11,22 +11,16 @@ name: Release
 # require signed tags or restrict tag creation, or the unsigned tag this
 # workflow pushes with the default GITHUB_TOKEN will be rejected.
 #
-# This template repo never releases itself: the job's `if` guard below skips
-# push events here. To validate the release, run the workflow manually
-# (Actions → Release → Run workflow) with dry_run checked.
+# This template repo never publishes a release: on pushes to its main, the
+# release step runs semantic-release in dry-run mode (it computes the version
+# and notes but doesn't tag or publish), so the template validates itself
+# without cutting releases. The dry-run is keyed to the repository name, so
+# repos created from this template release normally.
 
 on:
   push:
     branches:
       - main
-  # Manual trigger. On this template repo it is the only way the job runs
-  # (pushes are guarded off); check dry_run to validate without tagging.
-  workflow_dispatch:
-    inputs:
-      dry_run:
-        description: "Compute the release but don't tag or publish"
-        type: boolean
-        default: false
 
 permissions:
   contents: write       # push the release tag and create the GitHub release
@@ -37,11 +31,6 @@ jobs:
   release:
     name: Semantic Release
     runs-on: ubuntu-latest
-    # This template repo must never cut a release of its own, so push events
-    # are skipped. A manual workflow_dispatch (e.g. a dry-run) still runs.
-    # Repos created from this template have a different name, so the guard
-    # does not apply to them.
-    if: github.event_name != 'push' || github.repository != 'Tichael/template-auto-release'
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -114,6 +103,8 @@ jobs:
       - name: Semantic Release
         uses: cycjimmy/semantic-release-action@v8.1.4
         with:
-          dry_run: ${{ inputs.dry_run || false }}
+          # Dry-run on this template repo (never publish); a real release
+          # everywhere else. The action matches the literal strings 'true'/'false'.
+          dry_run: ${{ github.repository == 'Tichael/template-auto-release' && 'true' || 'false' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
