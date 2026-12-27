@@ -34,6 +34,12 @@ so the release is versioned correctly.
 > intentional; add `releaseRules` to the commit-analyzer plugin in `.releaserc.yml` if you want
 > different behavior.
 
+**This template repo doesn't release itself.** The release job carries an `if` guard that skips
+push events on `Tichael/template-auto-release`, so merging PRs here never cuts a release. To
+validate the pipeline, trigger **Release → Run workflow** manually with `dry_run` checked — it
+computes the version and notes without tagging or publishing. The guard only applies to this
+repository, so repos created from this template release normally.
+
 ## Using this template
 
 1. Click **Use this template** on GitHub, or run
